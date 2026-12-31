@@ -1579,18 +1579,31 @@ const App = {
         '</div></div>';
     }
 
+    const defaultFolders = {
+      root: 'https://drive.google.com/drive/folders/10V_J0y_J8SATbF2HR0HWV7ncqani359X',
+      fotos: 'https://drive.google.com/drive/folders/1g6wAaw87XjT-6kBs6n1rFwHQe2bDSokY',
+      firmas: 'https://drive.google.com/drive/folders/1sEthl5-zhownqNIVLw83mohdbMABnK1c',
+      pdfs: 'https://drive.google.com/drive/folders/1xkY5KJx-CSIVoG253N-1MgkwFDvtvhG7',
+      excel: 'https://drive.google.com/drive/folders/1Nc693pVesXZEeUmjAMmWap7-5abtQbgI',
+      cierres: 'https://drive.google.com/drive/folders/1DsZemyiJKPAikVAlOxByFyX7W1bG-kcG'
+    };
+    const folderUrl = (key) => {
+      const liveUrl = f[key] && f[key].url ? String(f[key].url).trim() : '';
+      return (liveUrl && liveUrl.startsWith('http')) ? liveUrl : defaultFolders[key];
+    };
+
     const html = '<div class="section-header"><h2>Respaldo Excel (.xlsx), Drive y Conexión</h2></div>' +
       connectionCard +
       '<div class="card">' +
       '<h3 style="margin-top:0;">Carpetas Independientes en Google Drive</h3>' +
       '<p style="color:var(--muted);font-size:13px;">Todos los archivos se organizan automáticamente en carpetas independientes dentro de <strong>INSPECTOR_COMERCIAL_DRIVE</strong>:</p>' +
       '<div class="gallery-grid">' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.root ? f.root.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">folder</span></div><div class="card-title">Carpeta Raíz App</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.fotos ? f.fotos.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">photo_library</span></div><div class="card-title">FOTOS (por módulo/registro)</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.firmas ? f.firmas.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">draw</span></div><div class="card-title">FIRMAS Digitales</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.pdfs ? f.pdfs.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">picture_as_pdf</span></div><div class="card-title">DOCUMENTOS PDF (5 Bots)</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.excel ? f.excel.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">table_view</span></div><div class="card-title">RESPALDOS EXCEL (.xlsx)</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.cierres ? f.cierres.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">inventory_2</span></div><div class="card-title">CIERRES ANUALES (Por Año)</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('root')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">folder</span></div><div class="card-title">Carpeta Raíz App</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('fotos')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">photo_library</span></div><div class="card-title">FOTOS (por módulo/registro)</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('firmas')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">draw</span></div><div class="card-title">FIRMAS Digitales</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('pdfs')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">picture_as_pdf</span></div><div class="card-title">DOCUMENTOS PDF (5 Bots)</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('excel')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">table_view</span></div><div class="card-title">RESPALDOS EXCEL (.xlsx)</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('cierres')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">inventory_2</span></div><div class="card-title">CIERRES ANUALES (Por Año)</div></a>' +
       '</div></div>' +
       '<div class="card" style="border-left:5px solid #4f46e5;">' +
       '<h3 style="margin-top:0;color:#312e81;">Cierre de Año y Balance Anual (PDF Estadístico)</h3>' +

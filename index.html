@@ -11,20 +11,15 @@
   <link rel="icon" type="image/jpeg" href="./assets/logo-penaflor.jpg">
   <link rel="apple-touch-icon" href="./assets/logo-penaflor.jpg">
   <title>Departamento de Inspectores Comerciales - Peñaflor</title>
-  <link rel="preconnect" href="https://script.google.com" crossorigin>
-  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
   :root {
     --primary: #0c347d;
@@ -196,11 +191,8 @@
     z-index: 1;
   }
   .dept-hero-logo {
-    height: 60px;
+    height: 64px;
     width: auto;
-    max-width: 110px;
-    flex-shrink: 0;
-    object-fit: contain;
     border-radius: 12px;
     background: #fff;
     padding: 5px 8px;
@@ -733,41 +725,6 @@
     border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 10px;
   }
   #qrReaderBox { width: 100%; max-width: 420px; margin: 0 auto 12px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); }
-
-  /* MAPA CON GEOCERCAS Y CUADRANTES */
-  .map-toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    padding: 10px 14px; margin-bottom: 10px; box-shadow: var(--shadow);
-  }
-  .quadrant-strip {
-    display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px;
-  }
-  .quadrant-chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    background: var(--surface); border: 1.5px solid var(--border); color: var(--text);
-    cursor: pointer; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
-  }
-  .quadrant-chip:hover { border-color: var(--primary-light); transform: translateY(-1px); }
-  .quadrant-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(12,52,125,0.25); }
-  .quadrant-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.85); }
-  .quadrant-count { background: rgba(15,23,42,0.08); padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-  .quadrant-chip.active .quadrant-count { background: rgba(255,255,255,0.22); color: #fff; }
-  .quadrant-map-label {
-    background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid rgba(255,255,255,0.45);
-    border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 800;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.25); white-space: nowrap;
-  }
-  .leaflet-tooltip.leaflet-tooltip-plain {
-    background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important;
-  }
-  .leaflet-tooltip.leaflet-tooltip-plain::before { display: none !important; }
-  .quadrant-info-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 100%); border: 1px solid #d4e3fc;
-    border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-size: 12.5px;
-  }
 </style>
 
 </head>
@@ -3649,18 +3606,31 @@ const App = {
         '</div></div>';
     }
 
+    const defaultFolders = {
+      root: 'https://drive.google.com/drive/folders/10V_J0y_J8SATbF2HR0HWV7ncqani359X',
+      fotos: 'https://drive.google.com/drive/folders/1g6wAaw87XjT-6kBs6n1rFwHQe2bDSokY',
+      firmas: 'https://drive.google.com/drive/folders/1sEthl5-zhownqNIVLw83mohdbMABnK1c',
+      pdfs: 'https://drive.google.com/drive/folders/1xkY5KJx-CSIVoG253N-1MgkwFDvtvhG7',
+      excel: 'https://drive.google.com/drive/folders/1Nc693pVesXZEeUmjAMmWap7-5abtQbgI',
+      cierres: 'https://drive.google.com/drive/folders/1DsZemyiJKPAikVAlOxByFyX7W1bG-kcG'
+    };
+    const folderUrl = (key) => {
+      const liveUrl = f[key] && f[key].url ? String(f[key].url).trim() : '';
+      return (liveUrl && liveUrl.startsWith('http')) ? liveUrl : defaultFolders[key];
+    };
+
     const html = '<div class="section-header"><h2>Respaldo Excel (.xlsx), Drive y Conexión</h2></div>' +
       connectionCard +
       '<div class="card">' +
       '<h3 style="margin-top:0;">Carpetas Independientes en Google Drive</h3>' +
       '<p style="color:var(--muted);font-size:13px;">Todos los archivos se organizan automáticamente en carpetas independientes dentro de <strong>INSPECTOR_COMERCIAL_DRIVE</strong>:</p>' +
       '<div class="gallery-grid">' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.root ? f.root.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">folder</span></div><div class="card-title">Carpeta Raíz App</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.fotos ? f.fotos.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">photo_library</span></div><div class="card-title">FOTOS (por módulo/registro)</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.firmas ? f.firmas.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">draw</span></div><div class="card-title">FIRMAS Digitales</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.pdfs ? f.pdfs.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">picture_as_pdf</span></div><div class="card-title">DOCUMENTOS PDF (5 Bots)</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.excel ? f.excel.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">table_view</span></div><div class="card-title">RESPALDOS EXCEL (.xlsx)</div></a>' +
-      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(f.cierres ? f.cierres.url : '#') + '" target="_blank"><div class="card-icon"><span class="material-icons">inventory_2</span></div><div class="card-title">CIERRES ANUALES (Por Año)</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('root')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">folder</span></div><div class="card-title">Carpeta Raíz App</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('fotos')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">photo_library</span></div><div class="card-title">FOTOS (por módulo/registro)</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('firmas')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">draw</span></div><div class="card-title">FIRMAS Digitales</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('pdfs')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">picture_as_pdf</span></div><div class="card-title">DOCUMENTOS PDF (5 Bots)</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('excel')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">table_view</span></div><div class="card-title">RESPALDOS EXCEL (.xlsx)</div></a>' +
+      '<a class="menu-card" style="text-decoration:none;" href="' + this.esc(folderUrl('cierres')) + '" target="_blank" rel="noopener noreferrer"><div class="card-icon"><span class="material-icons">inventory_2</span></div><div class="card-title">CIERRES ANUALES (Por Año)</div></a>' +
       '</div></div>' +
       '<div class="card" style="border-left:5px solid #4f46e5;">' +
       '<h3 style="margin-top:0;color:#312e81;">Cierre de Año y Balance Anual (PDF Estadístico)</h3>' +

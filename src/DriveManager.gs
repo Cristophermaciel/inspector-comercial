@@ -32,8 +32,25 @@ const DriveManager = {
   },
 
   /**
-   * Garantiza que existan las 4 carpetas base independientes:
-   * FOTOS, FIRMAS, DOCUMENTOS_PDF y RESPALDOS_EXCEL.
+   * Comparte una carpeta o archivo con enlace de lectura para que cualquier
+   * usuario/cuenta autorizada pueda abrir el acceso directo en Drive sin bloqueo.
+   */
+  shareDriveItem(item) {
+    if (!item) return;
+    try {
+      item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (e) {
+      try {
+        item.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (e2) {
+        Logger.log('Aviso permisos carpeta/archivo Drive: ' + e2.message);
+      }
+    }
+  },
+
+  /**
+   * Garantiza que existan las 5 carpetas base independientes y con acceso directo habilitado:
+   * FOTOS, FIRMAS, DOCUMENTOS_PDF, RESPALDOS_EXCEL y CIERRES_ANUALES.
    */
   ensureBaseStructure() {
     const root = this.getAppRootFolder();
@@ -43,14 +60,17 @@ const DriveManager = {
     const excel = this.getOrCreateFolder(APP_CONFIG.DRIVE_SUBFOLDERS.RESPALDOS_EXCEL, root);
     const cierres = this.getOrCreateFolder(APP_CONFIG.DRIVE_SUBFOLDERS.CIERRES_ANUALES || 'CIERRES_ANUALES', root);
 
+    [root, fotos, firmas, pdfs, excel, cierres].forEach(f => this.shareDriveItem(f));
+
     // Crear carpetas independientes de PDF por cada Bot
     Object.keys(APP_CONFIG.PDF_BOTS).forEach(tableName => {
-      this.getOrCreateFolder(APP_CONFIG.PDF_BOTS[tableName].folderName, pdfs);
+      const sub = this.getOrCreateFolder(APP_CONFIG.PDF_BOTS[tableName].folderName, pdfs);
+      this.shareDriveItem(sub);
     });
     // Carpeta de reportes PDF diarios individuales de Asistencia de Ferias Libres
-    this.getOrCreateFolder(APP_CONFIG.FERIA_PDF_FOLDER_NAME || 'ASISTENCIA FERIAS LIBRES', pdfs);
+    this.shareDriveItem(this.getOrCreateFolder(APP_CONFIG.FERIA_PDF_FOLDER_NAME || 'ASISTENCIA FERIAS LIBRES', pdfs));
     // Carpeta de Balances Anuales PDF
-    this.getOrCreateFolder(APP_CONFIG.ANNUAL_PDF_FOLDER_NAME || 'BALANCES ANUALES', pdfs);
+    this.shareDriveItem(this.getOrCreateFolder(APP_CONFIG.ANNUAL_PDF_FOLDER_NAME || 'BALANCES ANUALES', pdfs));
 
     return {
       root: { id: root.getId(), name: root.getName(), url: root.getUrl() },
@@ -111,7 +131,10 @@ const DriveManager = {
   getAnnualCloseFolder(year) {
     const root = this.getAppRootFolder();
     const base = this.getOrCreateFolder(APP_CONFIG.DRIVE_SUBFOLDERS.CIERRES_ANUALES || 'CIERRES_ANUALES', root);
-    return this.getOrCreateFolder('AÑO_' + String(year || new Date().getFullYear()), base);
+    const yFolder = this.getOrCreateFolder('AÑO_' + String(year || new Date().getFullYear()), base);
+    this.shareDriveItem(base);
+    this.shareDriveItem(yFolder);
+    return yFolder;
   },
 
   /**

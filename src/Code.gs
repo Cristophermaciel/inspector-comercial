@@ -154,3 +154,19 @@ function apiListAnnualClosures() { return DataService.listAnnualClosures(); }
 function scheduledDailyFeriaAttendanceClose() {
   return DataService.runDailyAutoCloseAt17();
 }
+
+/**
+ * Ejecutar UNA VEZ desde el editor de Apps Script para autorizar todos los permisos
+ * (Drive, Sheets, Docs y UrlFetchApp) y compartir automáticamente las carpetas base en Drive.
+ */
+function autorizarPermisosInspectorComercial() {
+  const folders = DriveManager.ensureBaseStructure();
+  let fetchOk = false;
+  try {
+    const resp = UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
+    fetchOk = resp.getResponseCode() >= 200;
+  } catch (e) {
+    Logger.log('Aviso UrlFetchApp: ' + e.message);
+  }
+  return { ok: true, fetchOk: fetchOk, folders: folders };
+}

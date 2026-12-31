@@ -1546,34 +1546,55 @@ const DataService = {
       let excelMainUrl = '', excelDeudasUrl = '';
 
       targets.forEach(t => {
-        const exportUrl = 'https://docs.google.com/spreadsheets/d/' + t.id + '/export?format=xlsx';
-        const response = UrlFetchApp.fetch(exportUrl, {
-          headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-          muteHttpExceptions: true
-        });
-        if (response.getResponseCode() !== 200) {
-          throw new Error('Falló el respaldo Excel de ' + t.prefix + ' (HTTP ' + response.getResponseCode() + '). Cierre abortado: NO se borró ningún dato.');
-        }
-        const xlsxName = t.prefix + '_AÑO_' + targetYear + '_CIERRE_' + stamp + '.xlsx';
-        const xlsxFile = yearFolder.createFile(response.getBlob().setName(xlsxName));
-        if (t.key === 'MAIN') excelMainUrl = xlsxFile.getUrl();
-        if (t.key === 'DEUDAS') excelDeudasUrl = xlsxFile.getUrl();
-
-        excelFiles.push({
-          key: t.key,
-          id: xlsxFile.getId(),
-          name: xlsxFile.getName(),
-          url: xlsxFile.getUrl(),
-          downloadUrl: 'https://drive.google.com/uc?export=download&id=' + xlsxFile.getId(),
-          sizeKb: Math.round(xlsxFile.getSize() / 1024)
-        });
-
-        // Copia nativa en Google Sheets dentro de la carpeta del año
+        let exportedXlsx = null;
         try {
-          DriveApp.getFileById(t.id).makeCopy('HISTORICO_' + t.prefix + '_AÑO_' + targetYear + '_' + stamp, yearFolder);
+          const exportUrl = 'https://docs.google.com/spreadsheets/d/' + t.id + '/export?format=xlsx';
+          const response = UrlFetchApp.fetch(exportUrl, {
+            headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+            muteHttpExceptions: true
+          });
+          if (response.getResponseCode() === 200) {
+            const xlsxName = t.prefix + '_AÑO_' + targetYear + '_CIERRE_' + stamp + '.xlsx';
+            const xlsxFile = yearFolder.createFile(response.getBlob().setName(xlsxName));
+            if (typeof DriveManager.shareDriveItem === 'function') DriveManager.shareDriveItem(xlsxFile);
+            exportedXlsx = {
+              key: t.key,
+              id: xlsxFile.getId(),
+              name: xlsxFile.getName(),
+              url: xlsxFile.getUrl(),
+              downloadUrl: 'https://drive.google.com/uc?export=download&id=' + xlsxFile.getId(),
+              sizeKb: Math.round(xlsxFile.getSize() / 1024)
+            };
+          }
+        } catch (errXlsx) {
+          Logger.log('Aviso export .xlsx (fallback a copia nativa Google Sheets) para ' + t.prefix + ': ' + errXlsx.message);
+        }
+
+        // Copia nativa en Google Sheets dentro de la carpeta del año (NO depende de UrlFetchApp)
+        let nativeCopy = null;
+        try {
+          nativeCopy = DriveApp.getFileById(t.id).makeCopy('HISTORICO_' + t.prefix + '_AÑO_' + targetYear + '_' + stamp, yearFolder);
+          if (typeof DriveManager.shareDriveItem === 'function') DriveManager.shareDriveItem(nativeCopy);
         } catch (e) {
           Logger.log('Aviso copia nativa Sheets ' + t.prefix + ': ' + e.message);
         }
+
+        if (!exportedXlsx && !nativeCopy) {
+          throw new Error('No se pudo respaldar ' + t.prefix + ' en Google Drive. Cierre abortado: NO se borró ningún dato.');
+        }
+
+        const primaryBackup = exportedXlsx || {
+          key: t.key,
+          id: nativeCopy.getId(),
+          name: nativeCopy.getName(),
+          url: nativeCopy.getUrl(),
+          downloadUrl: 'https://docs.google.com/spreadsheets/d/' + nativeCopy.getId() + '/export?format=xlsx',
+          sizeKb: 0
+        };
+
+        if (t.key === 'MAIN') excelMainUrl = primaryBackup.url;
+        if (t.key === 'DEUDAS') excelDeudasUrl = primaryBackup.url;
+        excelFiles.push(primaryBackup);
       });
 
       // 2. Generar PDF oficial de Balance Anual

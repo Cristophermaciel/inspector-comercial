@@ -24,19 +24,29 @@ const BackupExcel = {
 
     targets.forEach(t => {
       try {
-        const exportUrl = 'https://docs.google.com/spreadsheets/d/' + t.id + '/export?format=xlsx';
-        const response = UrlFetchApp.fetch(exportUrl, {
-          headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-          muteHttpExceptions: true
-        });
-
-        if (response.getResponseCode() !== 200) {
-          throw new Error('HTTP ' + response.getResponseCode() + ' al exportar ' + t.prefix);
+        let file = null;
+        let dlUrl = '';
+        try {
+          const exportUrl = 'https://docs.google.com/spreadsheets/d/' + t.id + '/export?format=xlsx';
+          const response = UrlFetchApp.fetch(exportUrl, {
+            headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+            muteHttpExceptions: true
+          });
+          if (response.getResponseCode() === 200) {
+            const fileName = t.prefix + '_' + stamp + '.xlsx';
+            const blob = response.getBlob().setName(fileName);
+            file = folder.createFile(blob);
+            dlUrl = 'https://drive.google.com/uc?export=download&id=' + file.getId();
+          }
+        } catch (errFetch) {
+          Logger.log('Fallback respaldo nativo Sheets para ' + t.prefix + ': ' + errFetch.message);
         }
 
-        const fileName = t.prefix + '_' + stamp + '.xlsx';
-        const blob = response.getBlob().setName(fileName);
-        const file = folder.createFile(blob);
+        if (!file) {
+          file = DriveApp.getFileById(t.id).makeCopy(t.prefix + '_' + stamp, folder);
+          dlUrl = 'https://docs.google.com/spreadsheets/d/' + file.getId() + '/export?format=xlsx';
+        }
+        if (typeof DriveManager.shareDriveItem === 'function') DriveManager.shareDriveItem(file);
 
         results.push({
           ok: true,
@@ -44,7 +54,7 @@ const BackupExcel = {
           id: file.getId(),
           name: file.getName(),
           url: file.getUrl(),
-          downloadUrl: 'https://drive.google.com/uc?export=download&id=' + file.getId(),
+          downloadUrl: dlUrl,
           sizeKb: Math.round(file.getSize() / 1024)
         });
       } catch (e) {
